@@ -1,14 +1,24 @@
 import type { FeatureExtractionPipeline } from '@xenova/transformers'
-import { pipeline } from '@xenova/transformers'
+import type { Cache } from './cache'
+import * as crypto from 'crypto'
 
+import { pipeline } from '@xenova/transformers'
 import AppConfig from './AppConfig'
+import { FileCache, MemoryCache, MultiLevelCache } from './cache'
 
 export class EmbeddingGenerator {
   // eslint-disable-next-line no-use-before-define
   private static instance: EmbeddingGenerator
   private featureExtractor: FeatureExtractionPipeline | null = null
+  private cache: Cache<number[]>
 
-  private constructor() {}
+  private constructor() {
+    // 创建多层缓存
+    this.cache = new MultiLevelCache([
+      new MemoryCache<number[]>(), // 内存缓存作为第一层
+      new FileCache<number[]>('./cache/embeddings'), // 文件缓存作为第二层
+    ])
+  }
 
   static getInstance(): EmbeddingGenerator {
     if (!EmbeddingGenerator.instance)
@@ -28,6 +38,16 @@ export class EmbeddingGenerator {
 
   async generateEmbedding(text: string): Promise<number[]> {
     try {
+      const cacheKey = `embedding:${crypto
+        .createHash('md5')
+        .update(text)
+        .digest('hex')}`
+
+      // try to get embedding from cache
+      const cachedEmbedding = await this.cache.get(cacheKey)
+      if (cachedEmbedding)
+        return cachedEmbedding
+
       const featureExtractor = await this.getFeatureExtractor()
       const embeddings = await featureExtractor(text)
       console.log(embeddings.data.length)
@@ -45,7 +65,9 @@ export class EmbeddingGenerator {
           sentenceEmbedding[j] += tokenEmbedding[j] / tokenCount
       }
 
-      return Array.from(sentenceEmbedding)
+      const result = Array.from(sentenceEmbedding)
+      await this.cache.set(cacheKey, result, 86400)
+      return result
     }
     catch (error) {
       console.error('Error generating embedding:', error)
