@@ -1,6 +1,6 @@
 import { streamText } from 'ai'
 import { createOllama } from 'ollama-ai-provider'
-import AppConfig from './AppConfig'
+import AppConfig from '../AppConfig'
 
 export class AIResponseGenerator {
   private model
@@ -19,7 +19,7 @@ export class AIResponseGenerator {
       messages: [
         {
           role: 'system',
-          content: `以下是相关内容：\n${context}\n\n基于以上内容，回答用户的问题：`,
+          content: `Here is the relevant content:\n${context}\n\nBased on the above content, answer the user's question:`,
         },
         {
           role: 'user',

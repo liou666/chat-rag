@@ -1,8 +1,7 @@
 import * as fs from 'fs'
 import pdfParse from 'pdf-parse'
-import AppConfig from './AppConfig'
+import AppConfig from '../AppConfig'
 
-// PDF 处理器类
 export class PDFProcessor {
   async extractTextChunks(pdfPath: string): Promise<string[]> {
     try {

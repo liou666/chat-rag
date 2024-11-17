@@ -1,5 +1,5 @@
 import * as path from 'path'
-import { RAGApplication } from './rag'
+import { RAGApplication } from './modules/rag'
 async function main() {
   try {
     const app = new RAGApplication()
@@ -9,7 +9,7 @@ async function main() {
     await app.processPDF(path.resolve('example.pdf'))
     console.timeEnd('processPDF')
 
-    const response = await app.query('?', 'what is the Tracing')
+    const response = await app.query('?', 'runtime')
     console.log(response)
   }
   catch (error) {

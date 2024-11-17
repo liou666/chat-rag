@@ -1,5 +1,5 @@
+import { DatabaseManager } from '../db'
 import { AIResponseGenerator } from './ai'
-import { DatabaseManager } from './db'
 import { EmbeddingGenerator } from './embadder'
 import { PDFProcessor } from './pdf'
 
@@ -36,6 +36,7 @@ export class RAGApplication {
     const embedding = await this.embeddingGenerator.generateEmbedding(queryText)
     const results = await this.dbManager.search(embedding)
     const context = results.map(item => item.content).join('\n')
+    console.log('Context:', context)
     return await this.aiGenerator.generateResponse(context, userQuestion)
   }
 }

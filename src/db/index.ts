@@ -1,6 +1,6 @@
 import type { Connection, Table } from '@lancedb/lancedb'
 import * as crypto from 'crypto'
-import { type Cache, FileCache, MemoryCache, MultiLevelCache } from '@/cache'
+import { type Cache, FileCache, MemoryCache, MultiLevelCache } from '@/modules/cache'
 import * as lancedb from '@lancedb/lancedb'
 import AppConfig from '../AppConfig'
 
@@ -67,14 +67,14 @@ export class DatabaseManager {
       .update(embedding.join(','))
       .digest('hex')}:${limit}`
 
-    // 尝试从缓存获取
+    // Try to get from cache
     const cachedResults = await this.cache.get(cacheKey)
     if (cachedResults)
       return cachedResults
 
     const results = await this.table.search(embedding).limit(limit).toArray()
 
-    await this.cache.set(cacheKey, results, 3600) // 缓存一小时
+    await this.cache.set(cacheKey, results, 3600) // Cache for one hour
     return results
   }
 

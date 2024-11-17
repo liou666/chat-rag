@@ -3,7 +3,7 @@ import type { Cache } from './cache'
 import * as crypto from 'crypto'
 
 import { pipeline } from '@xenova/transformers'
-import AppConfig from './AppConfig'
+import AppConfig from '../AppConfig'
 import { FileCache, MemoryCache, MultiLevelCache } from './cache'
 
 export class EmbeddingGenerator {
@@ -13,10 +13,10 @@ export class EmbeddingGenerator {
   private cache: Cache<number[]>
 
   private constructor() {
-    // 创建多层缓存
+    // Create multi-level cache
     this.cache = new MultiLevelCache([
-      new MemoryCache<number[]>(), // 内存缓存作为第一层
-      new FileCache<number[]>('./cache/embeddings'), // 文件缓存作为第二层
+      new MemoryCache<number[]>(), // Memory cache as the first level
+      new FileCache<number[]>('./cache/embeddings'), // File cache as the second level
     ])
   }
 
@@ -43,7 +43,7 @@ export class EmbeddingGenerator {
         .update(text)
         .digest('hex')}`
 
-      // try to get embedding from cache
+      // Try to get embedding from cache
       const cachedEmbedding = await this.cache.get(cacheKey)
       if (cachedEmbedding)
         return cachedEmbedding
@@ -58,7 +58,7 @@ export class EmbeddingGenerator {
       const sentenceEmbedding = new Float32Array(AppConfig.instance.VECTOR_DIM)
       const tokenCount = embeddings.data.length
 
-      // pooling strategy: average
+      // Pooling strategy: average
       for (let i = 0; i < tokenCount; i++) {
         const tokenEmbedding = embeddings.data[i]
         for (let j = 0; j < AppConfig.instance.VECTOR_DIM; j++)
